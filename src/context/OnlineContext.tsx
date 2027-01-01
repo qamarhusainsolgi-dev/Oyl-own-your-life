@@ -755,7 +755,7 @@ export const OnlineProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
         return {
           ok: true,
-          message: 'Account created! Check your email to verify your address before signing in.',
+          message: 'Account created. If email confirmation is disabled in Supabase, you are signed in automatically. Otherwise, disable Confirm email in Supabase Auth settings.',
           needsEmailConfirmation: true,
         };
       } catch (err) {
