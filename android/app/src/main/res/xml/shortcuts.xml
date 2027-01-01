@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="habits"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_habits"
+        android:shortcutShortLabel="@string/shortcut_habits_short"
+        android:shortcutLongLabel="@string/shortcut_habits_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.oyl.ownyourlife"
+            android:targetClass="com.oyl.ownyourlife.MainActivity">
+            <extra
+                android:name="com.oyl.ownyourlife.EXTRA_SECTION"
+                android:value="habits" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="planner"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_planner"
+        android:shortcutShortLabel="@string/shortcut_planner_short"
+        android:shortcutLongLabel="@string/shortcut_planner_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.oyl.ownyourlife"
+            android:targetClass="com.oyl.ownyourlife.MainActivity">
+            <extra
+                android:name="com.oyl.ownyourlife.EXTRA_SECTION"
+                android:value="planner" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="goals"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_goals"
+        android:shortcutShortLabel="@string/shortcut_goals_short"
+        android:shortcutLongLabel="@string/shortcut_goals_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.oyl.ownyourlife"
+            android:targetClass="com.oyl.ownyourlife.MainActivity">
+            <extra
+                android:name="com.oyl.ownyourlife.EXTRA_SECTION"
+                android:value="goals" />
+        </intent>
+    </shortcut>
+</shortcuts>

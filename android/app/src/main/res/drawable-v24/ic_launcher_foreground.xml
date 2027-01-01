@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- OYL crimson peak mark scaled inside the 66dp Android adaptive safe zone -->
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <path
+            android:fillColor="#E5484D"
+            android:pathData="M256,88 L422,396 H330 L256,254 L192,374 L265,312 L296,396 H90 L256,88 Z" />
+        <path
+            android:fillColor="#C92F3A"
+            android:pathData="M256,192 L296,266 L256,248 L216,266 L256,192 Z" />
+    </group>
+</vector>

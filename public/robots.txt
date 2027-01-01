@@ -1,0 +1,31 @@
+# OYL — Own Your Life (robots.txt)
+# Allow traditional search engines and AI answer engines (GEO) to index public landing metadata.
+
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://ais-pre-3ximjbkqhqeme63eypm5li-632792937676.asia-southeast1.run.app/sitemap.xml

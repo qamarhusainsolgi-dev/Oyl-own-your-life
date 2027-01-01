@@ -1,0 +1,24 @@
+# OYL — Own Your Life
+
+> A private, local-first Personal Life Operating System (PWA & Android) combining daily habits, Streak Freeze protection, goals, daily planning, quests, transparent RPG progression, and the Aetheria World companion — with zero cloud tracking or mandatory accounts.
+
+## Core Facts
+- **Product Name:** OYL — Own Your Life
+- **Category:** Personal Life OS, Habit Tracker, Productivity PWA
+- **Pricing:** Free to use; no subscriptions or ads
+- **Storage & Privacy:** 100% local-first (IndexedDB + local JSON backup export/restore); no cloud account or telemetry required
+- **Offline Support:** Full Progressive Web App (PWA) with Workbox service worker precaching; also packaged as an Android app
+- **Appearance:** Light, Dark, and System theme modes with subtle optional offline Web Audio cues and mobile haptics
+
+## Key Modules
+- **Home Dashboard:** Unified daily streak and habit checklist, XP level progress, customizable pinned Quick Access modules, and recent ledger
+- **Daily Habits & Streak Freeze:** Daily/flexible habit tracking with Undo toasts, milestone-earned Streak Freeze protection (up to 3 banked), auto-rescue, and non-punitive skips
+- **Goals & Quests:** Long-term milestones paired with daily challenges and append-only XP awards
+- **Planner, Fitness, Learning, Skills, Finance & Mind:** Integrated private tracking workspaces stored on-device
+- **Progress & Achievements:** Level history, earned achievement badges, and transparent XP audit ledger
+- **Aetheria Companion:** Optional narrative world companion linked alongside real-life progress
+- **Profile & Backup:** Organized tabs for General, Audio & Theme, and JSON Backup Export / Restore with preview counts
+
+## Links
+- Web App: https://ais-pre-3ximjbkqhqeme63eypm5li-632792937676.asia-southeast1.run.app/
+- Sitemap: https://ais-pre-3ximjbkqhqeme63eypm5li-632792937676.asia-southeast1.run.app/sitemap.xml

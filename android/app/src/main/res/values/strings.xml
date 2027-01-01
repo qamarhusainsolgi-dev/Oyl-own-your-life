@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OYL — Own Your Life</string>
+    <string name="title_activity_main">OYL — Own Your Life</string>
+    <string name="package_name">com.oyl.ownyourlife</string>
+    <string name="custom_url_scheme">com.oyl.ownyourlife</string>
+    <string name="notification_channel_reminders">Daily Check-In Reminders</string>
+    <string name="notification_channel_reminders_desc">Optional private local reminders configured inside OYL.</string>
+    <string name="shortcut_habits_short">Habits</string>
+    <string name="shortcut_habits_long">Open Daily Habits</string>
+    <string name="shortcut_planner_short">Planner</string>
+    <string name="shortcut_planner_long">Open Daily Planner</string>
+    <string name="shortcut_goals_short">Goals</string>
+    <string name="shortcut_goals_long">Open Goals</string>
+</resources>

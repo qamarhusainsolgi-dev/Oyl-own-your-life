@@ -1,0 +1,8 @@
+{
+  "name": "Remix OYL Android Conversion",
+  "description": "Transform your OYL web-based life operating system into a fully functional, offline-ready Android APK with local data preservation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
