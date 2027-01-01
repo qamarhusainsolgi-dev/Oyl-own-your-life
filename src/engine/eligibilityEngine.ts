@@ -75,7 +75,7 @@ export const DEFAULT_ELIGIBILITY_RULES: EligibilityRulesConfig = {
       minGoalsCompleted: 2,
       minActivityDays: 7,
       requireOnboarding: true,
-      requireVerifiedEmail: true,
+      requireVerifiedEmail: false,
     },
   ],
 };
