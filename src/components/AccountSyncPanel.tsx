@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
-  CheckCircle2,
   Cloud,
   CloudOff,
   GitMerge,
