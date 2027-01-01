@@ -7,7 +7,6 @@ import {
   GitMerge,
   LogIn,
   LogOut,
-  MailCheck,
   RefreshCw,
   ShieldCheck,
   UserPlus,
@@ -42,7 +41,6 @@ export const AccountSyncPanel: React.FC<{
     signUp,
     signOut,
     resetPassword,
-    resendVerification,
     updateOnlineProfile,
     syncNow,
     pushLocalToCloud,
@@ -200,16 +198,7 @@ export const AccountSyncPanel: React.FC<{
                   <span className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#374151]">
                     {ROLE_LABEL[role]}
                   </span>
-                  {user.email_confirmed_at ? (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-medium text-[#047857]">
-                      <CheckCircle2 className="w-3 h-3" />
-                      Verified
-                    </span>
-                  ) : (
-                    <span className="rounded-md bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-medium text-[#B45309]">
-                      Unverified Email
-                    </span>
-                  )}
+
                 </div>
                 <p className="text-xs text-[#6B7280] break-all">{user.email}</p>
                 <p className="text-[11px] font-mono text-[#6B7280]">
@@ -225,25 +214,6 @@ export const AccountSyncPanel: React.FC<{
                 Sign Out
               </Button>
             </div>
-
-            {!user.email_confirmed_at && user.email && (
-              <div className="pt-2 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-[#6B7280]">
-                  Verify your email to unlock Established Member eligibility requirements.
-                </p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={async () => {
-                    const res = await resendVerification(user.email!);
-                    setFeedback({ ok: res.ok, text: res.message });
-                  }}
-                >
-                  <MailCheck className="w-3.5 h-3.5" />
-                  Resend Email
-                </Button>
-              </div>
-            )}
 
             <form onSubmit={handleSaveUsername} className="pt-3 border-t border-[#E5E7EB] space-y-2.5">
               <label htmlFor="oyl-username" className="block text-xs font-medium text-[#111111]">
