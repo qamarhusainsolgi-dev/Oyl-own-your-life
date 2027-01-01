@@ -165,7 +165,7 @@ export const GoalsView: React.FC = () => {
         <Select
           value={timeframeFilter}
           onChange={(e) => setTimeframeFilter(e.target.value as 'all' | GoalTimeframe)}
-          className="w-44 min-h-[40px] text-xs"
+          className="w-full sm:w-44 min-h-[40px] text-xs"
           aria-label="Filter by timeframe"
         >
           <option value="all">All horizons</option>
@@ -199,10 +199,10 @@ export const GoalsView: React.FC = () => {
                     ? 'Long-term'
                     : 'Daily';
             return (
-            <Surface key={goal.id} className="p-5 space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1 min-w-0">
-                  <p className="text-xs text-[#6B7280]">
+            <Surface key={goal.id} className="p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <p className="text-xs text-[#6B7280] leading-relaxed break-words">
                     {horizonLabel} · {goal.category} · {GOAL_STATUS_LABELS[currentStatus]}
                     {goal.targetDate ? (
                       <>
@@ -222,24 +222,24 @@ export const GoalsView: React.FC = () => {
                     ) : null}
                     {goal.archived ? ' · Archived' : ''}
                   </p>
-                  <h3 className="text-base font-semibold text-[#111111]">{goal.title}</h3>
+                  <h3 className="text-base font-semibold text-[#111111] break-words">{goal.title}</h3>
                   {goal.description && (
-                    <p className="text-sm text-[#4B5563] leading-relaxed">{goal.description}</p>
+                    <p className="text-sm text-[#4B5563] leading-relaxed break-words">{goal.description}</p>
                   )}
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                   <Select
                     value={currentStatus}
                     onChange={(e) => setGoalStatus(goal.id, e.target.value as GoalStatus)}
                     aria-label={`Status for ${goal.title}`}
-                    className="w-32 min-h-[38px] text-xs"
+                    className="flex-1 sm:flex-initial sm:w-32 min-h-[40px] text-xs"
                   >
                     <option value="not_started">Not Started</option>
                     <option value="active">Active</option>
                     <option value="paused">Paused</option>
                     <option value="completed">Completed</option>
                   </Select>
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111111] w-10 text-right">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111111] w-11 text-right shrink-0">
                     {goal.progress}%
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export const GoalsView: React.FC = () => {
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#6B7280] mb-1">Horizon</label>
               <Select

@@ -209,14 +209,14 @@ export const ExploreView: React.FC<{ onNavigate: (section: NavSection) => void }
     return (
       <section className="space-y-3">
         <SectionHeader title={title} subtitle={subtitle} />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {items.map(({ id, title: itemTitle, description, meta, tone }) => {
             const Icon = NAV_META[id].Icon;
             const isPinned = pinnedIds.includes(id);
             return (
               <div
                 key={id}
-                className="relative flex items-start rounded-xl border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] transition-colors"
+                className="relative flex items-start min-w-0 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] transition-colors"
               >
                 <button
                   type="button"

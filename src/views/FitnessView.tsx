@@ -347,7 +347,7 @@ export const FitnessView: React.FC = () => {
       </section>
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-7">
+        <section className="lg:col-span-7 min-w-0">
           <SectionHeader title="Recent workouts" />
           {data.workouts.length === 0 ? (
             <EmptyState
@@ -359,16 +359,16 @@ export const FitnessView: React.FC = () => {
               {data.workouts.slice(0, 20).map((w) => (
                 <div
                   key={w.id}
-                  className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-3 text-sm"
                 >
-                  <div className="min-w-0">
-                    <p className="font-medium text-[#111111] truncate">{w.title}</p>
+                  <div className="min-w-0 flex-1 basis-36">
+                    <p className="font-medium text-[#111111] break-words leading-snug">{w.title}</p>
                     <p className="text-xs text-[#6B7280] capitalize">
                       {w.type} · {w.intensity} intensity
                     </p>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-mono text-xs tabular-nums text-[#6B7280]">
+                  <div className="flex items-center gap-2 shrink-0 ml-auto">
+                    <span className="font-mono text-xs tabular-nums text-[#6B7280] whitespace-nowrap">
                       {w.durationMinutes} min · {w.date}
                     </span>
                     <IconButton
@@ -385,7 +385,7 @@ export const FitnessView: React.FC = () => {
           )}
         </section>
 
-        <section className="lg:col-span-5">
+        <section className="lg:col-span-5 min-w-0">
           <SectionHeader title="Daily activity history" />
           {data.physicalLogs.length === 0 ? (
             <EmptyState

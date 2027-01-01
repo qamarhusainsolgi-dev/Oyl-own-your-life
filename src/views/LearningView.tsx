@@ -265,7 +265,7 @@ export const LearningView: React.FC = () => {
 
       {tab === 'study' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 min-w-0 space-y-4">
             <Surface className="p-5 space-y-3">
               <p className="text-sm font-semibold text-[#111111]">Saved subjects</p>
               <form onSubmit={handleAddSubject} className="flex gap-2">
@@ -375,7 +375,7 @@ export const LearningView: React.FC = () => {
             </Surface>
           </div>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {data.studySessions.length === 0 ? (
               <EmptyState
                 title="No study sessions logged"
@@ -425,7 +425,7 @@ export const LearningView: React.FC = () => {
 
       {tab === 'objectives' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleAddObjective} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">New learning objective</p>
               <Input
@@ -488,7 +488,7 @@ export const LearningView: React.FC = () => {
             </form>
           </Surface>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {objectives.length === 0 ? (
               <EmptyState
                 title="No learning objectives yet"
@@ -565,7 +565,7 @@ export const LearningView: React.FC = () => {
 
       {tab === 'reading' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleBook} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">Add book or paper</p>
               <Input
@@ -594,7 +594,7 @@ export const LearningView: React.FC = () => {
               </Button>
             </form>
           </Surface>
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {data.readingItems.length === 0 ? (
               <EmptyState
                 title="Reading list is empty"
@@ -603,15 +603,17 @@ export const LearningView: React.FC = () => {
             ) : (
               data.readingItems.map((book) => (
                 <Surface key={book.id} className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#111111] truncate">{book.title}</p>
+                  <div className="flex flex-wrap items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1 basis-36">
+                      <p className="text-sm font-semibold text-[#111111] break-words leading-snug">
+                        {book.title}
+                      </p>
                       <p className="text-xs text-[#6B7280] capitalize">
                         {book.author} · {book.status}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono text-xs tabular-nums text-[#6B7280]">
+                    <div className="flex items-center gap-2 shrink-0 ml-auto">
+                      <span className="font-mono text-xs tabular-nums text-[#6B7280] whitespace-nowrap">
                         {book.currentPage} / {book.totalPages} pp
                       </span>
                       <IconButton
@@ -651,7 +653,7 @@ export const LearningView: React.FC = () => {
 
       {tab === 'notes' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleNote} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">Save knowledge note</p>
               <Input
@@ -677,7 +679,7 @@ export const LearningView: React.FC = () => {
               </Button>
             </form>
           </Surface>
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {data.knowledgeNotes.length === 0 ? (
               <EmptyState
                 title="No knowledge notes yet"

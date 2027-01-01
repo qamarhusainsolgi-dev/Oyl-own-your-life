@@ -26,6 +26,7 @@ import {
   ProfileAvatar,
 } from '../components/DesignSystem';
 import { AvatarPickerModal } from '../components/AvatarPickerModal';
+import { AccountSyncPanel } from '../components/AccountSyncPanel';
 import { Button, Input, Modal, SectionHeader, SegmentedTabs, Surface } from '../components/UI';
 import { useEvolve } from '../context/EvolveContext';
 import {
@@ -58,7 +59,7 @@ import {
 import { playHabitCompleteChime, SOUND_THEME_OPTIONS } from '../utils/soundEffects';
 import type { AttributeKey, NavSection } from '../types/evolve';
 
-type ProfileTab = 'general' | 'audio_theme' | 'backup';
+type ProfileTab = 'general' | 'account' | 'audio_theme' | 'backup';
 
 export const ProfileView: React.FC<{
   onNavigate?: (section: NavSection) => void;
@@ -439,17 +440,22 @@ export const ProfileView: React.FC<{
         </div>
       </Surface>
 
-      {/* Clean 3-tab organization */}
-      <SegmentedTabs
-        ariaLabel="Profile sections"
-        value={tab}
-        onChange={setTab}
-        items={[
-          { id: 'general', label: 'General' },
-          { id: 'audio_theme', label: 'Audio & Theme' },
-          { id: 'backup', label: 'Backup & Data' },
-        ]}
-      />
+      {/* Clean 4-tab organization */}
+      <div className="overflow-x-auto pb-1 -mx-1 px-1">
+        <SegmentedTabs
+          ariaLabel="Profile sections"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: 'general', label: 'General' },
+            { id: 'account', label: 'Account' },
+            { id: 'audio_theme', label: 'Theme' },
+            { id: 'backup', label: 'Backup' },
+          ]}
+        />
+      </div>
+
+      {tab === 'account' && <AccountSyncPanel onNavigate={onNavigate} />}
 
       {tab === 'general' && (
         <div className="space-y-6">
@@ -626,14 +632,14 @@ export const ProfileView: React.FC<{
                     role="radio"
                     aria-checked={selected}
                     onClick={() => handleThemeChange(id)}
-                    className={`min-h-[44px] rounded-md px-3 flex items-center justify-center gap-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] ${
+                    className={`min-h-[44px] rounded-md px-1.5 sm:px-3 flex items-center justify-center gap-1 sm:gap-2 text-[11px] sm:text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] ${
                       selected
                         ? 'bg-white text-[#111111] shadow-sm'
                         : 'text-[#4B5563] hover:text-[#111111]'
                     }`}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{label}</span>
+                    <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span className="truncate">{label}</span>
                   </button>
                 );
               })}
@@ -705,7 +711,7 @@ export const ProfileView: React.FC<{
                         role="radio"
                         aria-checked={selected}
                         onClick={() => handleSelectSoundTheme(option.id)}
-                        className={`min-h-[42px] rounded-md px-2 text-xs font-medium transition-colors whitespace-nowrap truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] ${
+                        className={`min-h-[42px] rounded-md px-1.5 sm:px-2 text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] ${
                           selected
                             ? 'bg-white text-[#C92F3A] shadow-sm'
                             : 'text-[#4B5563] hover:text-[#111111]'

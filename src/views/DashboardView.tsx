@@ -23,6 +23,7 @@ import {
   computeDailyActionProgress,
   computeDailyTriadStatus,
 } from '../engine/consistencyEngine';
+import { computeWeeklyReviewSummary } from '../engine/engagementEngine';
 import { getAttributeName, getPastDateString, getTodayDateString } from '../engine/progression';
 import { getXpEventLocalDate } from '../engine/xpEngine';
 import {
@@ -52,6 +53,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
     toggleDailyTask,
     completeMission,
     awardXp,
+    addJournalEntry,
   } = useEvolve();
 
   const xpBadgePulseClass =
@@ -70,6 +72,8 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [backupReminderDismissed, setBackupReminderDismissed] = useState(false);
+  const [reflectionText, setReflectionText] = useState('');
+  const [reflectionSaved, setReflectionSaved] = useState(false);
   const [aetheriaProgress, setAetheriaProgress] = useState(() => loadAetheriaProgress());
 
   useEffect(() => {
@@ -138,6 +142,8 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
   const unlockedAchievements = achievementCollection.filter((a) => a.unlocked);
 
   const consistencyInsights = useMemo(() => computeConsistencyInsights(data), [data]);
+  const weeklySummary = useMemo(() => computeWeeklyReviewSummary(data, today), [data, today]);
+  const reflectedToday = data.journalEntries.some((j) => j.date === today);
   const aetheriaResonance = useMemo(
     () =>
       computeAetherResonance({
@@ -498,7 +504,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
                       done ? 'bg-[#FAFAFA]' : 'bg-white hover:bg-[#FAFAFA]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
                           done
@@ -508,7 +514,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
                       >
                         {done && <Check className="w-3.5 h-3.5" />}
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p
                           className={`text-sm font-medium truncate ${
                             done ? 'text-[#6B7280] line-through' : 'text-[#111111]'
@@ -756,8 +762,8 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
       </div>
 
       {/* Secondary Daily Workspace */}
-      <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 min-w-0 space-y-6">
           <section>
             <SectionHeader
               title="Today’s planner tasks"
@@ -795,7 +801,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
                     onClick={() => toggleDailyTask(task.id)}
                     className="w-full flex items-center justify-between gap-4 px-4 py-3 text-left hover:bg-[#FAFAFA] transition-colors min-h-[52px]"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
                           task.completed
@@ -809,7 +815,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
                           <CheckSquare className="w-3.5 h-3.5 text-transparent" />
                         )}
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p
                           className={`text-sm font-medium truncate ${
                             task.completed ? 'text-[#6B7280] line-through' : 'text-[#111111]'
@@ -862,7 +868,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
                     key={mission.id}
                     className="flex items-center justify-between gap-4 px-4 py-3.5"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-[#111111] truncate">
                         {mission.title}
                       </p>
@@ -886,7 +892,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
           </section>
         </div>
 
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 min-w-0 space-y-6">
           <section>
             <SectionHeader
               title="Active goals"
@@ -998,8 +1004,106 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
         </div>
       </div>
 
+      {/* Weekly Review & Optional Daily Reflection */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <Surface className="lg:col-span-7 min-w-0 p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-sm font-semibold text-[#111111]">Weekly review</p>
+              <p className="text-xs text-[#6B7280]">Last 7 days across your OYL workspace</p>
+            </div>
+            <span className="font-mono text-xs font-semibold tabular-nums text-[#C92F3A]">
+              +{weeklySummary.xpEarned.toLocaleString()} XP
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div className="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
+              <p className="font-mono text-base font-semibold tabular-nums text-[#111111]">
+                {weeklySummary.habitsCompleted}
+              </p>
+              <p className="text-[11px] text-[#6B7280]">Habits</p>
+            </div>
+            <div className="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
+              <p className="font-mono text-base font-semibold tabular-nums text-[#111111]">
+                {weeklySummary.consistencyPercent}%
+              </p>
+              <p className="text-[11px] text-[#6B7280]">Consistency</p>
+            </div>
+            <div className="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
+              <p className="font-mono text-base font-semibold tabular-nums text-[#111111]">
+                {weeklySummary.studyMinutes}m
+              </p>
+              <p className="text-[11px] text-[#6B7280]">Learning</p>
+            </div>
+            <div className="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
+              <p className="font-mono text-base font-semibold tabular-nums text-[#111111]">
+                {weeklySummary.workoutMinutes}m
+              </p>
+              <p className="text-[11px] text-[#6B7280]">Fitness</p>
+            </div>
+          </div>
+          <p className="text-xs text-[#4B5563] leading-relaxed">
+            {weeklySummary.suggestions[0]}
+          </p>
+        </Surface>
+
+        <Surface className="lg:col-span-5 min-w-0 p-5 space-y-3">
+          <div>
+            <p className="text-sm font-semibold text-[#111111]">Daily reflection</p>
+            <p className="text-xs text-[#6B7280]">
+              Optional: What did you accomplish today that moved your life forward?
+            </p>
+          </div>
+          {reflectedToday || reflectionSaved ? (
+            <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-2.5 text-xs text-[#065F46] flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Check className="w-3.5 h-3.5 shrink-0" />
+                Reflection recorded for today.
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('mental')}
+                className="font-semibold underline whitespace-nowrap"
+              >
+                Open
+              </button>
+            </div>
+          ) : (
+            <form
+              className="space-y-2.5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const clean = reflectionText.trim();
+                if (!clean) return;
+                addJournalEntry({
+                  date: today,
+                  mood: 4,
+                  reflection: clean,
+                  gratitude: '',
+                  communicationPractice: '',
+                  confidenceExercise: '',
+                });
+                setReflectionText('');
+                setReflectionSaved(true);
+              }}
+            >
+              <textarea
+                rows={2}
+                value={reflectionText}
+                onChange={(e) => setReflectionText(e.target.value)}
+                placeholder="Write a quick note..."
+                className="w-full rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#E5484D]"
+              />
+              <Button type="submit" size="sm" variant="outline" disabled={!reflectionText.trim()}>
+                Save Reflection
+              </Button>
+            </form>
+          )}
+        </Surface>
+      </div>
+
       {/* Optional World Gateway & Compact Ledger at bottom */}
-      <div className="grid lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <button
           type="button"
           onClick={() => onNavigate('aetheria')}
@@ -1027,7 +1131,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
           </div>
         </button>
 
-        <section className="lg:col-span-7">
+        <section className="lg:col-span-7 min-w-0">
           <SectionHeader
             title="Recent progress ledger"
             action={
@@ -1052,7 +1156,7 @@ export const DashboardView: React.FC<{ onNavigate: (section: NavSection) => void
                   key={ev.id}
                   className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-[#111111] truncate">{ev.reason}</p>
                     <p className="text-[#6B7280] font-mono tabular-nums">
                       {getXpEventLocalDate(ev)} · {ev.sourceType}

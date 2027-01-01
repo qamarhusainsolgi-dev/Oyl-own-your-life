@@ -423,6 +423,9 @@ export function validateAndNormalizeSnapshot(raw: unknown): EvolveDatabaseSnapsh
   for (const h of habitsArr) {
     const rec = h as Record<string, unknown>;
     if (!isNonEmptyString(rec.title)) throw new Error('Backup habit is missing a title.');
+    if (rec.description !== undefined && typeof rec.description !== 'string') {
+      throw new Error(`Backup habit "${String(rec.id)}" has an invalid description.`);
+    }
     if (rec.attributeKey !== undefined && (typeof rec.attributeKey !== 'string' || !VALID_ATTRIBUTE_KEYS.has(rec.attributeKey))) {
       throw new Error(`Backup habit "${String(rec.id)}" has an unknown attribute key.`);
     }

@@ -115,6 +115,18 @@
   padding-right: env(safe-area-inset-right);
 }
 
+.pb-nav-safe {
+  padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.bottom-nav-fab {
+  bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.bottom-nav-toast {
+  bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
 /* Lightweight header/nav surface optimized for low-end Android WebViews */
 .oyl-chrome {
   background-color: rgba(255, 255, 255, 0.96);

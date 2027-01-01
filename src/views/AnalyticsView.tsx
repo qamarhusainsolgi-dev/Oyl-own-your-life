@@ -545,24 +545,24 @@ export const AnalyticsView: React.FC = () => {
               Cumulative minutes logged across Learning, Skills, and Fitness.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-4 pt-1">
-            <div>
-              <p className="text-xs text-[#6B7280]">Learning</p>
-              <p className="text-xl font-mono font-semibold tabular-nums text-[#111111]">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4 pt-1">
+            <div className="min-w-0">
+              <p className="text-xs text-[#6B7280] truncate">Learning</p>
+              <p className="text-lg sm:text-xl font-mono font-semibold tabular-nums text-[#111111]">
                 {metrics.totalLearningMinutes}
               </p>
               <p className="text-xs text-[#6B7280]">min</p>
             </div>
-            <div>
-              <p className="text-xs text-[#6B7280]">Skills</p>
-              <p className="text-xl font-mono font-semibold tabular-nums text-[#111111]">
+            <div className="min-w-0">
+              <p className="text-xs text-[#6B7280] truncate">Skills</p>
+              <p className="text-lg sm:text-xl font-mono font-semibold tabular-nums text-[#111111]">
                 {metrics.totalSkillMinutes}
               </p>
               <p className="text-xs text-[#6B7280]">min</p>
             </div>
-            <div>
-              <p className="text-xs text-[#6B7280]">Workouts</p>
-              <p className="text-xl font-mono font-semibold tabular-nums text-[#111111]">
+            <div className="min-w-0">
+              <p className="text-xs text-[#6B7280] truncate">Workouts</p>
+              <p className="text-lg sm:text-xl font-mono font-semibold tabular-nums text-[#111111]">
                 {metrics.totalWorkoutMinutes}
               </p>
               <p className="text-xs text-[#6B7280]">min</p>

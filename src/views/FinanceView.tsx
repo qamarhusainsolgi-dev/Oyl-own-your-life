@@ -282,7 +282,7 @@ export const FinanceView: React.FC = () => {
 
       {tab === 'ledger' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleEntry} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">Add recorded entry</p>
               <div className="grid grid-cols-2 gap-3">
@@ -327,7 +327,7 @@ export const FinanceView: React.FC = () => {
               </Button>
             </form>
           </Surface>
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             {monthEntries.length === 0 ? (
               <EmptyState
                 title={`No entries recorded in ${selectedMonth}`}
@@ -390,7 +390,7 @@ export const FinanceView: React.FC = () => {
 
       {tab === 'savings' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleSavings} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">Add savings target</p>
               <p className="text-xs text-[#6B7280]">
@@ -421,7 +421,7 @@ export const FinanceView: React.FC = () => {
               </Button>
             </form>
           </Surface>
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {data.savingsGoals.length === 0 ? (
               <EmptyState
                 title="No savings targets yet"
@@ -430,15 +430,17 @@ export const FinanceView: React.FC = () => {
             ) : (
               data.savingsGoals.map((goal) => (
                 <Surface key={goal.id} className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#111111] truncate">{goal.title}</p>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 basis-36">
+                      <p className="text-sm font-semibold text-[#111111] break-words leading-snug">
+                        {goal.title}
+                      </p>
                       {goal.deadline && (
                         <p className="text-xs font-mono text-[#6B7280]">Target date: {goal.deadline}</p>
                       )}
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <span className="font-mono text-xs tabular-nums text-[#6B7280] mr-1">
+                    <div className="flex items-center gap-1 shrink-0 ml-auto">
+                      <span className="font-mono text-xs tabular-nums text-[#6B7280] mr-1 whitespace-nowrap">
                         {currency}
                         {goal.currentAmount.toLocaleString()} / {currency}
                         {goal.targetAmount.toLocaleString()}
@@ -490,7 +492,7 @@ export const FinanceView: React.FC = () => {
 
       {tab === 'ideas' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleIdea} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">Log business idea</p>
               <Input
@@ -516,7 +518,7 @@ export const FinanceView: React.FC = () => {
               </Button>
             </form>
           </Surface>
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {data.businessIdeas.length === 0 ? (
               <EmptyState
                 title="No business ideas recorded"
@@ -525,9 +527,11 @@ export const FinanceView: React.FC = () => {
             ) : (
               data.businessIdeas.map((idea) => (
                 <Surface key={idea.id} className="p-4 space-y-2.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-[#111111]">{idea.title}</p>
-                    <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-start justify-between gap-2.5">
+                    <p className="text-sm font-semibold text-[#111111] break-words min-w-0 flex-1 basis-40">
+                      {idea.title}
+                    </p>
+                    <div className="flex items-center gap-2 shrink-0 ml-auto">
                       <Select
                         value={idea.status}
                         onChange={(e) =>

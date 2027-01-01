@@ -90,6 +90,11 @@ const SECTION_SEO: Record<NavSection, { title: string; description: string }> = 
     description:
       'Customize Light, Dark, or System themes, sound cues, install OYL as an app, and export or restore private JSON backups.',
   },
+  admin: {
+    title: 'Admin Console — OYL | Own Your Life',
+    description:
+      'Restricted administration console for managing roles, Aetheria News, eligibility rules, feature flags, and audit logs.',
+  },
 };
 
 function setMetaTag(selector: string, attribute: 'content' | 'href', value: string) {

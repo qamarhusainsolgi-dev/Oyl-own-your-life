@@ -148,14 +148,17 @@ export const PlannerView: React.FC = () => {
     const moveLabel = task.date === today ? 'Move to tomorrow' : 'Move to today';
     const linkedGoal = task.goalId ? data.goals.find((g) => g.id === task.goalId) : undefined;
     return (
-      <div key={task.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
+      <div
+        key={task.id}
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5"
+      >
         <button
           type="button"
           onClick={() => toggleDailyTask(task.id)}
-          className="flex items-center gap-3 min-w-0 flex-1 text-left min-h-[44px]"
+          className="flex items-start sm:items-center gap-3 min-w-0 flex-1 text-left min-h-[44px]"
         >
           <span
-            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+            className={`mt-0.5 sm:mt-0 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
               task.completed
                 ? 'bg-[#E5484D] border-[#E5484D] text-white'
                 : 'border-[#D1D5DB] bg-white'
@@ -163,15 +166,15 @@ export const PlannerView: React.FC = () => {
           >
             {task.completed && <Check className="w-3.5 h-3.5" />}
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 space-y-0.5">
             <p
-              className={`text-sm font-medium truncate ${
+              className={`text-sm font-medium leading-snug break-words ${
                 task.completed ? 'line-through text-[#6B7280]' : 'text-[#111111]'
               }`}
             >
               {task.title}
             </p>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-[#6B7280] leading-relaxed break-words">
               {task.timeBlock} · {task.category ?? 'General'}
               {task.priority ? ` · ${task.priority} priority` : ''}
               {task.deadline ? ` · Due ${task.deadline}` : ''}
@@ -180,16 +183,16 @@ export const PlannerView: React.FC = () => {
             </p>
           </div>
         </button>
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center justify-end gap-1 shrink-0 pl-8 sm:pl-0">
           {!task.completed && (
             <button
               type="button"
               onClick={() => moveTaskToDate(task.id, moveTarget)}
               title={moveLabel}
-              className="inline-flex items-center gap-1 px-2 min-h-[40px] rounded-lg text-[11px] text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]"
+              className="inline-flex items-center gap-1 px-2.5 min-h-[40px] rounded-lg text-[11px] font-medium text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111] whitespace-nowrap"
             >
-              <ArrowRight className="w-3 h-3" />
-              <span className="hidden sm:inline">{task.date === today ? 'Tomorrow' : 'Today'}</span>
+              <ArrowRight className="w-3 h-3 shrink-0" />
+              <span>{task.date === today ? 'Tomorrow' : 'Today'}</span>
             </button>
           )}
           <IconButton onClick={() => openEdit(task)} aria-label={`Edit ${task.title}`}>
@@ -247,7 +250,7 @@ export const PlannerView: React.FC = () => {
 
       {(tab === 'today' || tab === 'upcoming') && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleAddTask} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">Add task</p>
               <Input
@@ -256,7 +259,7 @@ export const PlannerView: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-[#6B7280] mb-1">Scheduled date</label>
                   <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -270,7 +273,7 @@ export const PlannerView: React.FC = () => {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-[#6B7280] mb-1">Priority</label>
                   <Select
@@ -291,7 +294,7 @@ export const PlannerView: React.FC = () => {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-[#6B7280] mb-1">Category</label>
                   <Select value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -323,7 +326,7 @@ export const PlannerView: React.FC = () => {
             </form>
           </Surface>
 
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             {(tab === 'today' ? todayTasks : upcomingTasks).length === 0 ? (
               <EmptyState
                 title={tab === 'today' ? 'No tasks scheduled today' : 'No upcoming or past tasks'}
@@ -340,7 +343,7 @@ export const PlannerView: React.FC = () => {
 
       {tab === 'review' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleSaveReview} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">Weekly review (+45 XP)</p>
               <div className="grid grid-cols-2 gap-3">
@@ -388,7 +391,7 @@ export const PlannerView: React.FC = () => {
             </form>
           </Surface>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {data.weeklyReviews.length === 0 ? (
               <EmptyState
                 title="No weekly reviews yet"

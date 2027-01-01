@@ -246,7 +246,7 @@ export const SkillsView: React.FC = () => {
                 });
                 return (
                   <div className="pt-3 border-t border-[#E8E6F0] space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px]">
                       <span className="font-semibold text-[#12131A]">
                         Mastery: <span className="text-[#C92F3A]">{tree.currentRank}</span>
                       </span>
@@ -256,9 +256,13 @@ export const SkillsView: React.FC = () => {
                           : 'Max tier reached'}
                       </span>
                     </div>
-                    <div className="grid grid-cols-5 gap-1.5">
+                    <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
                       {tree.nodes.map((node, idx) => (
-                        <div key={node.id} className="flex flex-col items-center gap-1 min-w-0">
+                        <div
+                          key={node.id}
+                          className="flex flex-col items-center gap-1 min-w-0"
+                          title={node.label}
+                        >
                           <div className="w-full flex items-center">
                             <span
                               className={`h-1.5 w-full rounded-full transition-colors ${
@@ -271,7 +275,7 @@ export const SkillsView: React.FC = () => {
                             />
                           </div>
                           <span
-                            className={`text-[9px] font-medium truncate max-w-full ${
+                            className={`text-[9px] sm:text-[10px] font-medium truncate max-w-full ${
                               node.unlocked ? 'text-[#12131A]' : 'text-[#686B7B]'
                             }`}
                           >

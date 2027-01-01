@@ -142,13 +142,13 @@ export const MentalSocialView: React.FC = () => {
               </span>
               <div className="space-y-1 min-w-0 flex-1">
                 <p className="text-xs font-semibold text-[#6D28D9]">Today&apos;s Reflection</p>
-                <p className="text-sm font-medium text-[#12131A] truncate">
+                <p className="text-sm font-medium text-[#12131A] leading-snug line-clamp-2 break-words">
                   {todayEntry
                     ? todayEntry.reflection
                     : 'Pause for 60 seconds and capture one honest thought from today (+25 XP).'}
                 </p>
                 {todayEntry?.gratitude && (
-                  <p className="text-xs text-[#373A47] truncate">
+                  <p className="text-xs text-[#373A47] line-clamp-2 break-words">
                     Gratitude: {todayEntry.gratitude}
                   </p>
                 )}
@@ -173,7 +173,7 @@ export const MentalSocialView: React.FC = () => {
 
       {tab === 'journal' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleJournal} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">New reflection (+25 XP)</p>
               <div>
@@ -211,7 +211,7 @@ export const MentalSocialView: React.FC = () => {
               </Button>
             </form>
           </Surface>
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {data.journalEntries.length === 0 ? (
               <EmptyState
                 title="No journal entries yet"
@@ -263,7 +263,7 @@ export const MentalSocialView: React.FC = () => {
 
       {tab === 'challenges' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <Surface className="lg:col-span-5 p-5">
+          <Surface className="lg:col-span-5 min-w-0 p-5">
             <form onSubmit={handleChallenge} className="space-y-3.5">
               <p className="text-sm font-semibold text-[#111111]">Create challenge</p>
               <Input
@@ -296,7 +296,7 @@ export const MentalSocialView: React.FC = () => {
               </Button>
             </form>
           </Surface>
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {data.personalChallenges.length === 0 ? (
               <EmptyState
                 title="No personal challenges yet"

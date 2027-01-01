@@ -6,9 +6,9 @@ import { configureNativeChrome, isNativePlatform } from './platform/nativeBridge
 
 void configureNativeChrome();
 
-// Only register the PWA service worker on web builds; inside Capacitor native
-// Android, assets are bundled inside the APK and a service worker can serve stale bundles.
-if (!isNativePlatform() && 'serviceWorker' in navigator) {
+// Only register the PWA service worker on production web builds; skip in dev mode
+// and inside Capacitor native Android so assets never serve stale cached bundles.
+if (import.meta.env.PROD && !isNativePlatform() && 'serviceWorker' in navigator) {
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {

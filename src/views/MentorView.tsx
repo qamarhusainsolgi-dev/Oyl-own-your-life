@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, Plus } from 'lucide-react';
-import { Button, PageContainer, SectionHeader, Surface } from '../components/UI';
+import { ArrowRight, Check, Plus, Sparkles } from 'lucide-react';
+import { Button, PageContainer, SectionHeader, Surface, Textarea } from '../components/UI';
 import { useEvolve } from '../context/EvolveContext';
+import { useOnline } from '../context/OnlineContext';
 import { getPastDateString } from '../engine/progression';
 import { triggerLightHaptic } from '../platform/nativeBridge';
 import { playHabitCompleteChime } from '../utils/soundEffects';
@@ -162,9 +163,49 @@ const GOAL_TEMPLATES: Array<{
 export const MentorView: React.FC<{ onNavigate?: (section: NavSection) => void }> = ({
   onNavigate,
 }) => {
-  const { addHabit, addGoal, addSkill, data } = useEvolve();
+  const { addHabit, addGoal, addSkill, data, totalXp, levelInfo, streak } = useEvolve();
+  const { checkFeature } = useOnline();
+  const aiFlag = checkFeature('ai_mentor');
   const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [shareContext, setShareContext] = useState(true);
+  const [aiReply, setAiReply] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+
+  const handleAskMentor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (aiPrompt.trim().length < 4 || aiBusy) return;
+    setAiBusy(true);
+    setAiReply(null);
+    setAiError(null);
+    try {
+      const contextSummary = shareContext
+        ? `Level ${levelInfo.level}, ${totalXp} XP, ${streak}-day streak, ${data.habits.filter((h) => !h.archived).length} active habits, ${data.goals.filter((g) => !g.archived && !g.completed).length} active goals.`
+        : '';
+      const res = await fetch('/api/mentor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: aiPrompt.trim(), contextSummary }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
+      if (!res.ok) {
+        setAiError(
+          json.error ||
+            'AI Mentor backend is unavailable right now. Core OYL templates and tools still work offline.'
+        );
+        return;
+      }
+      setAiReply(json.reply ?? 'No reply returned.');
+    } catch {
+      setAiError(
+        'AI Mentor requires the server API route (/api/mentor) with GEMINI_API_KEY configured. All offline OYL modules remain available.'
+      );
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const markAdded = (id: string, label: string) => {
     setAddedIds((prev) => ({ ...prev, [id]: true }));
@@ -238,6 +279,58 @@ export const MentorView: React.FC<{ onNavigate?: (section: NavSection) => void }
           </p>
         </Surface>
       )}
+
+      {/* Optional AI Mentor (server-side proxy; zero keys exposed in frontend) */}
+      <Surface className="p-5 space-y-3">
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FCEEEF] text-[#C92F3A]">
+            <Sparkles className="w-4 h-4" />
+          </span>
+          <div className="space-y-0.5 min-w-0">
+            <p className="text-sm font-semibold text-[#111111]">AI Mentor (Optional)</p>
+            <p className="text-xs text-[#6B7280] leading-relaxed">
+              Ask for help setting realistic goals, simplifying routines, or planning your day.
+              Private journals and notes are never sent.
+            </p>
+          </div>
+        </div>
+        {!aiFlag.available ? (
+          <p className="text-xs text-[#6B7280]">{aiFlag.reason}</p>
+        ) : (
+          <form onSubmit={handleAskMentor} className="space-y-2.5">
+            <Textarea
+              rows={2}
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+              placeholder="e.g. Help me build a realistic 30-minute evening study routine"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-2 text-xs text-[#4B5563]">
+                <input
+                  type="checkbox"
+                  checked={shareContext}
+                  onChange={(e) => setShareContext(e.target.checked)}
+                  className="accent-[#E5484D]"
+                />
+                Include level, streak & habit counts only
+              </label>
+              <Button type="submit" size="sm" disabled={aiBusy || aiPrompt.trim().length < 4}>
+                {aiBusy ? 'Thinking...' : 'Ask Mentor'}
+              </Button>
+            </div>
+          </form>
+        )}
+        {aiError && (
+          <p className="text-xs text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-3 py-2">
+            {aiError}
+          </p>
+        )}
+        {aiReply && (
+          <div className="text-xs sm:text-sm text-[#111111] bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3.5 leading-relaxed whitespace-pre-line">
+            {aiReply}
+          </div>
+        )}
+      </Surface>
 
       <div className="grid lg:grid-cols-2 gap-6 items-start">
         <section className="space-y-3">

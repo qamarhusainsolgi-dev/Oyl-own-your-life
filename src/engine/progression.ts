@@ -226,6 +226,17 @@ export function computeStreak(activeDates: string[], frozenDates: string[] = [])
   return streak;
 }
 
+export function computeHabitStreak(
+  habitLogs: ReadonlyArray<{ habitId: string; date: string; completed: boolean }>,
+  habitId: string,
+  frozenDates: string[] = []
+): number {
+  const activeDates = habitLogs
+    .filter((l) => l.habitId === habitId && l.completed)
+    .map((l) => l.date);
+  return computeStreak(activeDates, frozenDates);
+}
+
 export interface StreakFreezeMilestone {
   id: string;
   label: string;

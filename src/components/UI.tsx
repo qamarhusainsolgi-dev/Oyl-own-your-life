@@ -161,7 +161,7 @@ export function SegmentedTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(item.id)}
-            className={`min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E53E4D] ${
+            className={`min-h-[40px] px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E53E4D] ${
               active
                 ? 'bg-white text-[#C92F3A] shadow-[0_2px_6px_rgba(18,19,26,0.08)]'
                 : 'text-[#686B7B] hover:text-[#12131A]'

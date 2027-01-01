@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Archive,
   Check,
+  Flame,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -20,10 +21,12 @@ import {
   SegmentedTabs,
   Select,
   Surface,
+  Textarea,
 } from '../components/UI';
 import { useEvolve } from '../context/EvolveContext';
 import {
   ATTRIBUTE_DEFINITIONS,
+  computeHabitStreak,
   getAttributeName,
   getPastDateString,
   getTodayDateString,
@@ -65,6 +68,7 @@ export const HabitsView: React.FC = () => {
   const [openMenuHabitId, setOpenMenuHabitId] = useState<string | null>(null);
 
   const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [category, setCategory] = useState('Discipline');
   const [attributeKey, setAttributeKey] = useState<AttributeKey>('discipline');
   const [xpReward, setXpReward] = useState(20);
@@ -119,6 +123,7 @@ export const HabitsView: React.FC = () => {
   const openCreate = () => {
     setEditingHabit(null);
     setTitle('');
+    setDescription('');
     setCategory('Discipline');
     setAttributeKey('discipline');
     setXpReward(20);
@@ -133,6 +138,7 @@ export const HabitsView: React.FC = () => {
     setOpenMenuHabitId(null);
     setEditingHabit(habit);
     setTitle(habit.title);
+    setDescription(habit.description ?? '');
     setCategory(habit.category);
     setAttributeKey(habit.attributeKey);
     setXpReward(habit.xpReward);
@@ -149,6 +155,7 @@ export const HabitsView: React.FC = () => {
     if (editingHabit) {
       updateHabit(editingHabit.id, {
         title,
+        description,
         category,
         attributeKey,
         xpReward,
@@ -160,6 +167,7 @@ export const HabitsView: React.FC = () => {
     } else {
       addHabit({
         title,
+        description,
         category,
         attributeKey,
         xpReward,
@@ -172,6 +180,85 @@ export const HabitsView: React.FC = () => {
     setEditingHabit(null);
     setModalOpen(false);
   };
+
+  const renderMoreMenu = (
+    habit: Habit,
+    menuOpen: boolean,
+    openMenuUpward: boolean,
+    wrapperClassName = 'relative shrink-0'
+  ) => (
+    <div className={wrapperClassName}>
+      <button
+        type="button"
+        aria-label={`More actions for ${habit.title}`}
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpenMenuHabitId(menuOpen ? null : habit.id);
+        }}
+        className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D]"
+      >
+        <MoreHorizontal className="w-4 h-4" />
+      </button>
+      {menuOpen && (
+        <div
+          role="menu"
+          onClick={(e) => e.stopPropagation()}
+          className={`absolute right-0 z-40 w-48 rounded-xl border border-[#E5E7EB] bg-white p-1.5 shadow-[0_12px_32px_rgba(17,17,17,0.14)] ${
+            openMenuUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+          }`}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => openEdit(habit)}
+            className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-lg text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] text-left"
+          >
+            <Pencil className="w-3.5 h-3.5 text-[#6B7280]" />
+            Edit habit
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpenMenuHabitId(null);
+              reduceHabitTarget(habit.id);
+            }}
+            className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-lg text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] text-left"
+          >
+            <TrendingDown className="w-3.5 h-3.5 text-[#6B7280]" />
+            Ease target gently
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpenMenuHabitId(null);
+              archiveHabit(habit.id, !habit.archived);
+            }}
+            className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-lg text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] text-left"
+          >
+            <Archive className="w-3.5 h-3.5 text-[#6B7280]" />
+            {habit.archived ? 'Restore habit' : 'Archive habit'}
+          </button>
+          <div className="my-1 border-t border-[#E5E7EB]" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpenMenuHabitId(null);
+              setConfirmDelete(habit);
+            }}
+            className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-lg text-xs font-medium text-[#C92F3A] hover:bg-[#FCEEEF] text-left"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Delete habit
+          </button>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -247,7 +334,7 @@ export const HabitsView: React.FC = () => {
 
           {streakProtection.nextMilestoneProgressLabel && (
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#6B7280]">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] text-[#6B7280]">
                 <span>Next freeze progress</span>
                 <span className="font-mono tabular-nums text-[#111111]">
                   {streakProtection.nextMilestoneProgressLabel}
@@ -262,8 +349,8 @@ export const HabitsView: React.FC = () => {
             </div>
           )}
 
-          <div className="pt-3 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-0.5 min-w-0">
+          <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0 flex-1">
               <p id="streak-auto-freeze-label" className="text-xs font-medium text-[#111111]">
                 Auto-use on missed day
               </p>
@@ -305,7 +392,7 @@ export const HabitsView: React.FC = () => {
         />
       ) : (
         <div className="space-y-4">
-          {filtered.map((habit) => {
+          {filtered.map((habit, index) => {
             const todayLog = data.habitLogs.find(
               (l) => l.habitId === habit.id && l.date === today
             );
@@ -317,9 +404,11 @@ export const HabitsView: React.FC = () => {
             const weeklySkipped = last7.filter((d) =>
               data.habitLogs.some((l) => l.habitId === habit.id && l.date === d && l.skipped)
             ).length;
-            const totalCompletions = data.habitLogs.filter(
-              (l) => l.habitId === habit.id && l.completed
-            ).length;
+            const habitStreak = computeHabitStreak(
+              data.habitLogs,
+              habit.id,
+              streakProtection.frozenDates
+            );
             const consistencyPct = Math.min(
               100,
               Math.round((weeklyDone / Math.max(1, habit.targetDaysPerWeek)) * 100)
@@ -327,186 +416,92 @@ export const HabitsView: React.FC = () => {
             const freqLabel =
               habit.targetDaysPerWeek === 7
                 ? 'Daily (7/wk)'
-                : `Weekly (${habit.targetDaysPerWeek} days/wk)`;
+                : `${habit.targetDaysPerWeek} days/wk`;
             const mode = habit.trackingMode ?? 'completion';
             const menuOpen = openMenuHabitId === habit.id;
+            const rescueKey = `habit_rescue_${habit.id}_${today}`;
+            const rescued = data.xpEvents.some((ev) => ev.idempotencyKey === rescueKey);
+            const openMenuUpward = filtered.length > 1 && index === filtered.length - 1;
 
             return (
-              <Surface key={habit.id} className="p-5 space-y-4 relative">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <h3 className="text-base font-semibold text-[#111111]">{habit.title}</h3>
-                    <p className="text-xs text-[#6B7280]">
-                      {habit.category} · {getAttributeName(habit.attributeKey)} · {freqLabel} ·{' '}
-                      <span
-                        className={`inline-block font-mono tabular-nums px-1 py-0.5 -mx-1 ${
-                          habitCelebrationKey > 0 && lastCelebratedHabitId === habit.id
-                            ? habitCelebrationKey % 2 === 0
-                              ? 'text-[#C92F3A] font-semibold oyl-celebrate-badge-a'
-                              : 'text-[#C92F3A] font-semibold oyl-celebrate-badge-b'
-                            : ''
-                        }`}
-                      >
-                        +{habit.xpReward} XP
-                      </span>
-                      {mode !== 'completion'
-                        ? ` · Target ${habit.targetValue} ${habit.unit ?? ''}`
-                        : ''}
+              <Surface
+                key={habit.id}
+                className={`p-4 sm:p-5 space-y-4 relative ${menuOpen ? 'z-30' : ''}`}
+              >
+                {/* Top section: full-width title, optional description, and metadata */}
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <h3 className="text-base font-semibold leading-snug text-[#111111] break-words min-w-0">
+                      {habit.title}
+                    </h3>
+                    <span
+                      className={`shrink-0 font-mono text-xs font-semibold tabular-nums px-1.5 py-0.5 -mx-1.5 rounded-md ${
+                        habitCelebrationKey > 0 && lastCelebratedHabitId === habit.id
+                          ? habitCelebrationKey % 2 === 0
+                            ? 'text-[#C92F3A] bg-[#FCEEEF] oyl-celebrate-badge-a'
+                            : 'text-[#C92F3A] bg-[#FCEEEF] oyl-celebrate-badge-b'
+                          : 'text-[#C92F3A]'
+                      }`}
+                    >
+                      +{habit.xpReward} XP
+                    </span>
+                  </div>
+                  {habit.description && (
+                    <p className="text-xs text-[#6B7280] leading-relaxed break-words">
+                      {habit.description}
                     </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {mode === 'completion' ? (
-                      <>
-                        <Button
-                          size="sm"
-                          variant={doneToday ? 'secondary' : 'primary'}
-                          onClick={() => toggleHabitToday(habit.id)}
-                        >
-                          {doneToday && <Check className="w-3.5 h-3.5" />}
-                          {doneToday ? 'Completed' : 'Mark Done'}
-                        </Button>
-                        {!doneToday && (() => {
-                          const rescueKey = `habit_rescue_${habit.id}_${today}`;
-                          const rescued = data.xpEvents.some((ev) => ev.idempotencyKey === rescueKey);
-                          return (
+                  )}
+                  <p className="text-xs text-[#6B7280] leading-relaxed break-words">
+                    {(() => {
+                      const attrName = getAttributeName(habit.attributeKey);
+                      const showCategory =
+                        habit.category.trim().toLowerCase() !== attrName.trim().toLowerCase();
+                      return (
+                        <>
+                          {showCategory && (
                             <>
-                              <Button
-                                size="sm"
-                                variant={rescued ? 'secondary' : 'outline'}
-                                disabled={rescued}
-                                onClick={() =>
-                                  awardXp({
-                                    sourceId: rescueKey,
-                                    sourceType: 'habit',
-                                    sourceModule: 'habits',
-                                    idempotencyKey: rescueKey,
-                                    amount: 5,
-                                    reason: `2-min rescue rep: ${habit.title}`,
-                                    attributeKey: habit.attributeKey,
-                                  })
-                                }
-                              >
-                                {rescued ? '2m Saved' : '2-Min'}
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant={skippedToday ? 'secondary' : 'outline'}
-                                onClick={() => markHabitSkipped(habit.id)}
-                              >
-                                {skippedToday ? 'Skipped' : 'Skip'}
-                              </Button>
+                              <span>{habit.category}</span>
+                              <span aria-hidden="true"> · </span>
                             </>
-                          );
-                        })()}
-                      </>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Input
-                          type="number"
-                          min={0}
-                          value={todayLog?.value ?? 0}
-                          onChange={(e) =>
-                            logHabitProgress(habit.id, Math.max(0, Number(e.target.value) || 0))
-                          }
-                          className="w-20 min-h-[42px] text-xs font-mono tabular-nums"
-                          aria-label={`Today's ${habit.unit ?? 'value'} for ${habit.title}`}
-                        />
-                        <span className="text-xs text-[#6B7280]">{habit.unit}</span>
-                        {doneToday && (
-                          <span className="text-xs font-medium text-[#C92F3A]">Done</span>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="relative">
-                      <button
-                        type="button"
-                        aria-label={`More actions for ${habit.title}`}
-                        aria-haspopup="menu"
-                        aria-expanded={menuOpen}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpenMenuHabitId(menuOpen ? null : habit.id);
-                        }}
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D]"
-                      >
-                        <MoreHorizontal className="w-4 h-4" />
-                      </button>
-
-                      {menuOpen && (
-                        <div
-                          role="menu"
-                          onClick={(e) => e.stopPropagation()}
-                          className="absolute right-0 mt-1.5 z-20 w-48 rounded-xl border border-[#E5E7EB] bg-white p-1.5 shadow-[0_12px_32px_rgba(17,17,17,0.14)]"
-                        >
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => openEdit(habit)}
-                            className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-lg text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] text-left"
-                          >
-                            <Pencil className="w-3.5 h-3.5 text-[#6B7280]" />
-                            Edit habit
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenMenuHabitId(null);
-                              reduceHabitTarget(habit.id);
-                            }}
-                            className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-lg text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] text-left"
-                          >
-                            <TrendingDown className="w-3.5 h-3.5 text-[#6B7280]" />
-                            Ease target gently
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenMenuHabitId(null);
-                              archiveHabit(habit.id, !habit.archived);
-                            }}
-                            className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-lg text-xs font-medium text-[#111111] hover:bg-[#F3F4F6] text-left"
-                          >
-                            <Archive className="w-3.5 h-3.5 text-[#6B7280]" />
-                            {habit.archived ? 'Restore habit' : 'Archive habit'}
-                          </button>
-                          <div className="my-1 border-t border-[#E5E7EB]" />
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenMenuHabitId(null);
-                              setConfirmDelete(habit);
-                            }}
-                            className="w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-lg text-xs font-medium text-[#C92F3A] hover:bg-[#FCEEEF] text-left"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            Delete habit
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                          )}
+                          <span>{attrName}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{freqLabel}</span>
+                          {mode !== 'completion' && (
+                            <>
+                              <span aria-hidden="true"> · </span>
+                              <span>
+                                Target {habit.targetValue} {habit.unit ?? ''}
+                              </span>
+                            </>
+                          )}
+                        </>
+                      );
+                    })()}
+                  </p>
                 </div>
 
-                {/* 7-day consistency strip */}
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B7280]">
-                    <span>
-                      Last 7 days ·{' '}
-                      <span className="font-mono tabular-nums">{consistencyPct}%</span> of weekly
-                      target
-                    </span>
-                    <span className="font-mono tabular-nums">
-                      {weeklyDone}/{habit.targetDaysPerWeek} done
-                      {weeklySkipped > 0 ? ` · ${weeklySkipped} skipped` : ''} · {totalCompletions}{' '}
-                      total
-                    </span>
+                {/* Progress section: percentage, completed vs target, streak, 7-day strip */}
+                <div className="space-y-2.5 pt-3 border-t border-[#E8E6F0]">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="font-mono font-semibold tabular-nums text-[#111111]">
+                        {consistencyPct}%
+                      </span>
+                      <span className="text-[#6B7280] font-mono tabular-nums">
+                        {weeklyDone}/{habit.targetDaysPerWeek} this wk
+                        {weeklySkipped > 0 ? ` · ${weeklySkipped} skipped` : ''}
+                      </span>
+                    </div>
+                    {habitStreak > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#FCEEEF] px-1.5 py-0.5 text-[11px] font-mono font-semibold tabular-nums text-[#C92F3A] shrink-0">
+                        <Flame className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        {habitStreak}d streak
+                      </span>
+                    )}
                   </div>
-                  <div className="grid grid-cols-7 gap-1.5">
+
+                  <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                     {last7.map((dateStr) => {
                       const log = data.habitLogs.find(
                         (l) => l.habitId === habit.id && l.date === dateStr
@@ -541,10 +536,10 @@ export const HabitsView: React.FC = () => {
                                   ? ' (Skipped — no penalty)'
                                   : ' (Open)'
                           }`}
-                          className="flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-lg hover:bg-[#FAFAFA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D]"
+                          className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-lg hover:bg-[#FAFAFA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D]"
                         >
                           <span
-                            className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-mono tabular-nums transition-colors border ${
+                            className={`flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full text-[11px] font-mono tabular-nums transition-colors border ${
                               active
                                 ? 'bg-[#E5484D] border-[#E5484D] text-white'
                                 : frozen
@@ -577,19 +572,112 @@ export const HabitsView: React.FC = () => {
                       );
                     })}
                   </div>
-                  <p className="text-[11px] text-[#6B7280]">
-                    Check = completed · Snowflake = Streak Freeze · Dashed — = skipped (zero penalty)
-                  </p>
+                </div>
+
+                {/* Action section: stacked cleanly below info on mobile, horizontal row on sm+ */}
+                <div className="pt-3 border-t border-[#E8E6F0]">
+                  {mode === 'completion' ? (
+                    doneToday ? (
+                      <div className="flex items-center justify-between gap-2">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => toggleHabitToday(habit.id)}
+                          className="min-h-[44px] flex-1 sm:flex-initial sm:min-w-[140px]"
+                        >
+                          <Check className="w-4 h-4" />
+                          Completed
+                        </Button>
+                        {renderMoreMenu(habit, menuOpen, openMenuUpward)}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="flex items-center gap-2 flex-1 min-w-0 sm:contents">
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => toggleHabitToday(habit.id)}
+                            className="min-h-[44px] flex-1 sm:flex-initial sm:min-w-[132px] whitespace-nowrap"
+                          >
+                            Mark Done
+                          </Button>
+                          {renderMoreMenu(
+                            habit,
+                            menuOpen,
+                            openMenuUpward,
+                            'relative shrink-0 sm:order-last sm:ml-auto'
+                          )}
+                        </div>
+                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant={rescued ? 'secondary' : 'outline'}
+                            disabled={rescued}
+                            onClick={() =>
+                              awardXp({
+                                sourceId: rescueKey,
+                                sourceType: 'habit',
+                                sourceModule: 'habits',
+                                idempotencyKey: rescueKey,
+                                amount: 5,
+                                reason: `2-min rescue rep: ${habit.title}`,
+                                attributeKey: habit.attributeKey,
+                              })
+                            }
+                            className="min-h-[44px] whitespace-nowrap"
+                          >
+                            {rescued ? '2m Saved' : '2-Min'}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant={skippedToday ? 'secondary' : 'outline'}
+                            onClick={() => markHabitSkipped(habit.id)}
+                            className="min-h-[44px] whitespace-nowrap"
+                          >
+                            {skippedToday ? 'Skipped' : 'Skip'}
+                          </Button>
+                        </div>
+                      </div>
+                    )
+                  ) : (
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                        <div className="w-24 shrink-0">
+                          <Input
+                            type="number"
+                            min={0}
+                            value={todayLog?.value ?? 0}
+                            onChange={(e) =>
+                              logHabitProgress(habit.id, Math.max(0, Number(e.target.value) || 0))
+                            }
+                            className="min-h-[44px] text-xs font-mono tabular-nums"
+                            aria-label={`Today's ${habit.unit ?? 'value'} for ${habit.title}`}
+                          />
+                        </div>
+                        <span className="text-xs font-medium text-[#6B7280]">{habit.unit}</span>
+                        {doneToday && (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C92F3A]">
+                            <Check className="w-3.5 h-3.5" />
+                            Done
+                          </span>
+                        )}
+                      </div>
+                      {renderMoreMenu(habit, menuOpen, openMenuUpward)}
+                    </div>
+                  )}
                 </div>
               </Surface>
             );
           })}
+          <p className="text-[11px] text-[#6B7280] px-1">
+            Tap any day to toggle · Check = completed · Snowflake = Streak Freeze · Dashed — = skipped
+          </p>
         </div>
       )}
 
       {!showArchived && activeHabits.length > 0 && (
         <div
-          className={`rounded-2xl border border-[#2C2C34] bg-gradient-to-br from-[#101426] via-[#15152A] to-[#231220] text-white p-5 flex items-center justify-between gap-4 shadow-[0_10px_28px_rgba(16,20,38,0.22)] ${summaryPulseClass}`}
+          className={`rounded-2xl border border-[#2C2C34] bg-gradient-to-br from-[#101426] via-[#15152A] to-[#231220] text-white p-5 flex flex-wrap items-center justify-between gap-4 shadow-[0_10px_28px_rgba(16,20,38,0.22)] ${summaryPulseClass}`}
         >
           <div className="space-y-1 min-w-0">
             <p className="text-xs text-white/65">Weekly consistency</p>
@@ -648,7 +736,18 @@ export const HabitsView: React.FC = () => {
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-[#6B7280] mb-1">
+              Description (optional)
+            </label>
+            <Textarea
+              rows={2}
+              placeholder="Short cue or reminder, e.g., Keep book on pillow"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#6B7280] mb-1">Attribute</label>
               <Select
@@ -697,7 +796,7 @@ export const HabitsView: React.FC = () => {
               )}
             </div>
           )}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#6B7280] mb-1">Days / wk</label>
               <Input
@@ -718,7 +817,7 @@ export const HabitsView: React.FC = () => {
                 onChange={(e) => setXpReward(Number(e.target.value) || 20)}
               />
             </div>
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <label className="block text-xs font-medium text-[#6B7280] mb-1">Category</label>
               <Input value={category} onChange={(e) => setCategory(e.target.value)} />
             </div>

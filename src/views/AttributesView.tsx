@@ -129,8 +129,8 @@ export const AttributesView: React.FC = () => {
       />
 
       {/* Level Progress Card + Daily Progression Summary */}
-      <div className="grid lg:grid-cols-12 gap-4">
-        <Surface className="lg:col-span-7 p-6 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <Surface className="lg:col-span-7 min-w-0 p-6 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5">
               <LevelBadge level={levelInfo.level} rankTitle={levelInfo.rankTitle} />
@@ -160,9 +160,9 @@ export const AttributesView: React.FC = () => {
           </p>
         </Surface>
 
-        <Surface className="lg:col-span-5 p-6 space-y-4">
+        <Surface className="lg:col-span-5 min-w-0 p-6 space-y-4">
           <div className="flex items-center justify-between gap-4">
-            <div className="space-y-1 min-w-0">
+            <div className="space-y-1 min-w-0 flex-1">
               <p className="text-xs text-[#6B7280]">Today ({dailyProgress.date})</p>
               <p className="text-2xl font-mono font-semibold tabular-nums text-[#111111]">
                 {dailyProgress.earnedToday}{' '}
@@ -191,7 +191,7 @@ export const AttributesView: React.FC = () => {
                   key={ev.id}
                   className="flex items-center justify-between gap-2 text-xs"
                 >
-                  <span className="text-[#4B5563] truncate">{ev.reason}</span>
+                  <span className="text-[#4B5563] truncate min-w-0 flex-1">{ev.reason}</span>
                   <span className="font-mono tabular-nums text-[#111111] shrink-0">
                     +{ev.amount} XP
                   </span>

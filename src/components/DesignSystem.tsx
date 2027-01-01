@@ -123,7 +123,7 @@ export const AppHeader: React.FC<{
   onOpenProfile,
   onOpenMenu,
 }) => (
-  <header className="sticky top-0 z-30 border-b border-[#E5E7EB] oyl-chrome pt-safe">
+  <header className="sticky top-0 z-30 border-b border-[#E5E7EB] oyl-chrome pt-safe px-safe">
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
       <div className="flex items-center gap-2.5 min-w-0">
         {showBack && onBack ? (
@@ -200,7 +200,7 @@ export const BottomNavigation: React.FC<{
 }> = ({ activeSection, onNavigate }) => (
   <nav
     aria-label="Primary mobile navigation"
-    className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E5E7EB] oyl-chrome pb-safe"
+    className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E5E7EB] oyl-chrome pb-safe px-safe"
   >
     <div className="grid grid-cols-5">
       {MOBILE_PRIMARY_TABS.map((id) => {
@@ -623,7 +623,7 @@ export const ToastNotification: React.FC<{
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-xl border px-4 py-3 shadow-[0_12px_32px_rgba(17,17,17,0.14)] flex items-center justify-between gap-3 oyl-fade-up ${styles}`}
+      className={`fixed bottom-nav-toast lg:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-xl border px-4 py-3 shadow-[0_12px_32px_rgba(17,17,17,0.14)] flex items-center justify-between gap-3 oyl-fade-up ${styles}`}
     >
       <div className="min-w-0 flex-1">
         <p
@@ -712,7 +712,7 @@ export const FloatingActionButton: React.FC<{
     type="button"
     onClick={onClick}
     aria-label={label}
-    className={`fixed bottom-20 lg:bottom-8 right-4 lg:right-8 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#E5484D] text-white shadow-[0_8px_20px_rgba(229,72,77,0.3)] hover:bg-[#C92F3A] active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 ${className}`}
+    className={`fixed bottom-nav-fab lg:bottom-8 right-4 lg:right-8 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#E5484D] text-white shadow-[0_8px_20px_rgba(229,72,77,0.3)] hover:bg-[#C92F3A] active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5484D] focus-visible:ring-offset-2 ${className}`}
   >
     <Plus className="w-6 h-6" />
   </button>

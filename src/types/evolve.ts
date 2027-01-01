@@ -149,6 +149,7 @@ export type HabitTrackingMode = 'completion' | 'quantity' | 'duration';
 export interface Habit {
   id: string;
   title: string;
+  description?: string;
   category: string;
   attributeKey: AttributeKey;
   xpReward: number;
@@ -403,4 +404,5 @@ export type NavSection =
   | 'aetheria'
   | 'guide'
   | 'mentor'
-  | 'profile';
+  | 'profile'
+  | 'admin';

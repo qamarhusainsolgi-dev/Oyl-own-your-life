@@ -165,6 +165,7 @@ interface EvolveContextValue {
   // Habits
   addHabit: (input: {
     title: string;
+    description?: string;
     category: string;
     attributeKey: AttributeKey;
     xpReward: number;
@@ -179,6 +180,7 @@ interface EvolveContextValue {
       Pick<
         Habit,
         | 'title'
+        | 'description'
         | 'category'
         | 'attributeKey'
         | 'xpReward'
@@ -692,6 +694,7 @@ export const EvolveProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const addHabit = useCallback(
     (input: {
       title: string;
+      description?: string;
       category: string;
       attributeKey: AttributeKey;
       xpReward: number;
@@ -701,9 +704,11 @@ export const EvolveProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       unit?: string;
     }) => {
       if (!input.title.trim()) return;
+      const trimmedDesc = input.description?.trim();
       const habit: Habit = {
         id: uid('hab'),
         title: input.title.trim(),
+        ...(trimmedDesc ? { description: trimmedDesc } : {}),
         category: input.category.trim() || 'General',
         attributeKey: input.attributeKey,
         xpReward: Math.max(5, Math.min(200, Math.round(input.xpReward))),
@@ -938,6 +943,7 @@ export const EvolveProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         Pick<
           Habit,
           | 'title'
+          | 'description'
           | 'category'
           | 'attributeKey'
           | 'xpReward'
@@ -953,10 +959,15 @@ export const EvolveProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         habits: prev.habits.map((h) => {
           if (h.id !== habitId) return h;
           const nextMode = patch.trackingMode ?? h.trackingMode ?? 'completion';
+          const nextDescription =
+            patch.description !== undefined
+              ? patch.description.trim() || undefined
+              : h.description;
           return {
             ...h,
             ...patch,
             title: patch.title !== undefined ? patch.title.trim() || h.title : h.title,
+            description: nextDescription,
             xpReward:
               patch.xpReward !== undefined
                 ? Math.max(5, Math.min(200, Math.round(patch.xpReward)))

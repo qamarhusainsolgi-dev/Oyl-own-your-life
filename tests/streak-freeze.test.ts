@@ -3,6 +3,7 @@ import test from 'node:test';
 import { createEmptySnapshot, validateAndNormalizeSnapshot } from '../src/db/indexedDb';
 import {
   activateStreakFreeze,
+  computeHabitStreak,
   computeStreak,
   evaluateStreakFreezeRewards,
   getDefaultStreakFreezeState,
@@ -187,5 +188,71 @@ test('validateAndNormalizeSnapshot preserves legacy snapshots and validates stre
         },
       }),
     /armedForMissedDay/i
+  );
+});
+
+test('computeHabitStreak isolates per-habit completions and bridges frozen days', () => {
+  const today = getTodayDateString();
+  const d1 = getPastDateString(1);
+  const d2 = getPastDateString(2);
+  const d3 = getPastDateString(3);
+
+  const logs = [
+    { habitId: 'h1', date: today, completed: true },
+    { habitId: 'h1', date: d2, completed: true },
+    { habitId: 'h1', date: d3, completed: true },
+    { habitId: 'h2', date: d1, completed: true },
+    { habitId: 'h2', date: d2, completed: false },
+  ];
+
+  // Without freeze, h1 breaks on missed d1 (only today counts)
+  assert.equal(computeHabitStreak(logs, 'h1'), 1);
+  // With d1 frozen, h1 bridges cleanly to 3 completed days
+  assert.equal(computeHabitStreak(logs, 'h1', [d1]), 3);
+  // h2 ignores h1 logs and incomplete entries
+  assert.equal(computeHabitStreak(logs, 'h2'), 1);
+  // Missing habit returns 0
+  assert.equal(computeHabitStreak(logs, 'h_none', [today, d1]), 0);
+});
+
+test('validateAndNormalizeSnapshot preserves optional habit description and rejects non-strings', () => {
+  const withDesc = {
+    ...createEmptySnapshot(),
+    habits: [
+      {
+        id: 'hab_1',
+        title: 'Read nightly',
+        description: 'Leave book on pillow',
+        category: 'Learning',
+        attributeKey: 'knowledge' as const,
+        xpReward: 20,
+        targetDaysPerWeek: 7,
+        createdAt: '2026-12-28T10:00:00.000Z',
+        archived: false,
+      },
+    ],
+  };
+  const normalized = validateAndNormalizeSnapshot(withDesc);
+  assert.equal(normalized.habits[0]?.description, 'Leave book on pillow');
+
+  assert.throws(
+    () =>
+      validateAndNormalizeSnapshot({
+        ...createEmptySnapshot(),
+        habits: [
+          {
+            id: 'hab_bad',
+            title: 'Read nightly',
+            description: 123,
+            category: 'Learning',
+            attributeKey: 'knowledge',
+            xpReward: 20,
+            targetDaysPerWeek: 7,
+            createdAt: '2026-12-28T10:00:00.000Z',
+            archived: false,
+          },
+        ],
+      }),
+    /invalid description/i
   );
 });

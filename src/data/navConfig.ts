@@ -14,6 +14,7 @@ import {
   MessageSquareText,
   Repeat,
   ScrollText,
+  ShieldCheck,
   User,
   Wallet,
   Wrench,
@@ -49,6 +50,7 @@ export const NAV_META: Record<NavSection, NavItemMeta> = {
   guide: { id: 'guide', label: 'Help & Guide', shortLabel: 'Guide', Icon: Library },
   mentor: { id: 'mentor', label: 'Templates', shortLabel: 'Templates', Icon: FileText },
   profile: { id: 'profile', label: 'Profile & Backup', shortLabel: 'Profile', Icon: User },
+  admin: { id: 'admin', label: 'Admin Console', shortLabel: 'Admin', Icon: ShieldCheck },
 };
 
 export interface NavGroup {

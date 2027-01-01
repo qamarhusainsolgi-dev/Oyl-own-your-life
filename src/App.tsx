@@ -12,6 +12,7 @@ import {
 import { OylPrimaryLogo } from './components/OylBrand';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { EvolveProvider, useEvolve } from './context/EvolveContext';
+import { OnlineProvider, useOnline } from './context/OnlineContext';
 import { NAV_GROUPS, NAV_META } from './data/navConfig';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { configureNativeChrome, hideNativeSplash, registerAndroidBackButton } from './platform/nativeBridge';
@@ -77,6 +78,9 @@ const ProfileView = lazy(() =>
 const SkillsView = lazy(() =>
   import('./views/SkillsView').then((m) => ({ default: m.SkillsView }))
 );
+const AdminView = lazy(() =>
+  import('./views/AdminView').then((m) => ({ default: m.AdminView }))
+);
 
 const OylShell: React.FC = () => {
   const {
@@ -92,6 +96,7 @@ const OylShell: React.FC = () => {
     dismissUndoNotice,
     triggerUndoNotice,
   } = useEvolve();
+  const { isStaff } = useOnline();
   const [section, setSection] = useState<NavSection>('dashboard');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [exitToast, setExitToast] = useState(false);
@@ -311,13 +316,21 @@ const OylShell: React.FC = () => {
         return <MentorView onNavigate={navigate} />;
       case 'profile':
         return <ProfileView onNavigate={navigate} />;
+      case 'admin':
+        return <AdminView />;
       default:
         return <DashboardView onNavigate={navigate} />;
     }
   };
 
-  const renderNavItems = (isDrawer = false) =>
-    NAV_GROUPS.map((group) => (
+  const renderNavItems = (isDrawer = false) => {
+    const groups = isStaff
+      ? [
+          ...NAV_GROUPS,
+          { label: 'Administration', items: ['admin' as NavSection] },
+        ]
+      : NAV_GROUPS;
+    return groups.map((group) => (
       <div key={group.label} className="space-y-1">
         <p className="px-3 pb-1 text-[11px] font-medium text-[#6B7280]">{group.label}</p>
         {group.items.map((id) => {
@@ -344,6 +357,7 @@ const OylShell: React.FC = () => {
         })}
       </div>
     ));
+  };
 
   return (
     <div className="min-h-[100dvh] bg-[#F4F3F8] text-[#12131A] flex">
@@ -411,7 +425,7 @@ const OylShell: React.FC = () => {
         )}
 
         {/* Viewport Content */}
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:pb-12">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-nav-safe lg:pb-12">
           <Suspense fallback={<LoadingState label="Loading screen..." />}>
             {renderContent()}
           </Suspense>
@@ -503,7 +517,9 @@ const OylShell: React.FC = () => {
 export function App() {
   return (
     <EvolveProvider>
-      <OylShell />
+      <OnlineProvider>
+        <OylShell />
+      </OnlineProvider>
     </EvolveProvider>
   );
 }
