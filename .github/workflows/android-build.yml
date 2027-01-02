@@ -45,7 +45,7 @@ jobs:
         # The committed npm lockfile is missing platform-specific optional packages
         # (Rollup, esbuild and TypeScript). npm install repairs the lock resolution
         # in the runner while retaining the declared package versions.
-        run: npm install --include=optional --no-audit --no-fund
+        run: npm install --legacy-peer-deps --include=optional --no-audit --no-fund
 
       - name: Lint TypeScript
         run: npm run lint
