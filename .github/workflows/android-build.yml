@@ -41,8 +41,11 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
-      - name: Install dependencies (locked)
-        run: npm ci
+      - name: Install dependencies (repair optional platform packages)
+        # The committed npm lockfile is missing platform-specific optional packages
+        # (Rollup, esbuild and TypeScript). npm install repairs the lock resolution
+        # in the runner while retaining the declared package versions.
+        run: npm install --include=optional --no-audit --no-fund
 
       - name: Lint TypeScript
         run: npm run lint
